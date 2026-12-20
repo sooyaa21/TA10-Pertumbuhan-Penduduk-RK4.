@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUSA | Population Intelligence</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #080d19;
+  --panel: #111a2b;
+  --panel2: #172238;
+  --text: #edf3ff;
+  --muted: #8d9bb5;
+  --cyan: #5ce1e6;
+  --purple: #a78bfa;
+  --border: rgba(255,255,255,.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, #17294a 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 20%, #251b48 0%, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+.container { max-width: 1250px; margin: auto; padding: 35px 25px 60px; }
+nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:55px; }
+.logo { font-family:'Space Grotesk'; font-weight:700; letter-spacing:2px; font-size:20px; }
+.logo span { color:var(--cyan); }
+.status { color:#8ce6b2; font-size:12px; background:#14352d; padding:9px 14px; border-radius:30px; }
+.hero { margin-bottom:35px; animation:fadeUp .7s ease; }
+.eyebrow { color:var(--cyan); letter-spacing:3px; font-size:11px; font-weight:700; }
+h1 { font:700 clamp(36px,6vw,65px)/1.08 'Space Grotesk'; margin:16px 0; letter-spacing:-2px; }
+h1 span { background:linear-gradient(90deg,var(--cyan),var(--purple)); color:transparent; background-clip:text; }
+.subtitle { color:var(--muted); max-width:650px; line-height:1.8; font-size:14px; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:30px 0; }
+.card {
+  background:linear-gradient(145deg,rgba(24,37,59,.95),rgba(14,23,39,.95));
+  border:1px solid var(--border); border-radius:17px; padding:22px;
+  transition:.25s; animation:fadeUp .7s ease both;
+}
+.card:hover { transform:translateY(-5px); border-color:rgba(92,225,230,.4); box-shadow:0 12px 35px #0005; }
+.metric-label { color:var(--muted); font-size:12px; margin-bottom:13px; }
+.metric-value { font:700 clamp(21px,2.5vw,29px) 'Space Grotesk'; }
+.metric-note { color:var(--cyan); font-size:11px; margin-top:9px; }
+.layout { display:grid; grid-template-columns:290px 1fr; gap:18px; align-items:start; }
+.panel {
+  background:rgba(17,26,43,.92); border:1px solid var(--border);
+  border-radius:18px; padding:23px; margin-bottom:18px;
+}
+.panel h2 { font:600 17px 'Space Grotesk'; margin:0 0 8px; }
+.desc { color:var(--muted); font-size:12px; line-height:1.7; margin-bottom:22px; }
+label { display:block; color:#c4cee0; font-size:12px; margin:20px 0 10px; }
+input[type=range] { width:100%; accent-color:var(--cyan); cursor:pointer; }
+.value { color:var(--cyan); float:right; font-weight:700; }
+select {
+  width:100%; background:var(--panel2); color:var(--text);
+  border:1px solid var(--border); padding:12px; border-radius:9px;
+}
+button {
+  width:100%; margin-top:22px; border:0; border-radius:10px;
+  padding:13px; background:linear-gradient(90deg,#48d6dc,#8c8bfa);
+  color:#08111e; font-weight:700; cursor:pointer; transition:.2s;
+}
+button:hover { transform:translateY(-2px); box-shadow:0 7px 20px #5ce1e655; }
+button:active { transform:scale(.97); }
+.chart { min-height:390px; }
+.equation {
+  background:#0b1423; border:1px solid var(--border); border-radius:12px;
+  padding:17px; font:500 18px 'Space Grotesk'; text-align:center;
+  color:var(--cyan); margin:17px 0;
+}
+.info-grid { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+.info { background:#0c1627; padding:15px; border-radius:12px; }
+.info small { color:var(--muted); font-size:11px; }
+.info strong { display:block; margin-top:8px; font-size:16px; }
+.explanation { color:#b7c3d8; font-size:13px; line-height:1.8; }
+.footer { text-align:center; color:#64728b; font-size:11px; margin-top:40px; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:850px) {
+  .grid { grid-template-columns:repeat(2,1fr); }
+  .layout { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+  .container { padding:22px 15px; }
+  .grid { gap:10px; }
+  .card { padding:15px; }
+  .info-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <nav>
+    <div class="logo">NUSA<span>.</span></div>
+    <div class="status">● SYSTEM READY</div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">INDONESIA · POPULATION ANALYTICS</div>
+    <h1>Population <span>Intelligence.</span></h1>
+    <p class="subtitle">
+      Simulasi pertumbuhan jumlah penduduk Indonesia menggunakan
+      model pertumbuhan logistik dan metode numerik Runge-Kutta Orde 4.
+    </p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="metric-label">POPULASI AWAL · 1960</div>
+      <div class="metric-value" id="awal">-</div>
+      <div class="metric-note">Jiwa</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">POPULASI TERAKHIR</div>
+      <div class="metric-value" id="akhir">-</div>
+      <div class="metric-note">Jiwa · 2025</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">PARAMETER r</div>
+      <div class="metric-value" id="rMetric">-</div>
+      <div class="metric-note">Intrinsic growth rate</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">RMSE SIMULASI</div>
+      <div class="metric-value" id="rmseMetric">-</div>
+      <div class="metric-note">Jiwa</div>
+    </div>
+  </section>
+
+  <section class="layout">
+    <aside>
+      <div class="panel">
+        <h2>Simulation Control</h2>
+        <p class="desc">Atur parameter model untuk melihat perubahan hasil simulasi secara langsung.</p>
+
+        <label>Growth Rate (r) <span class="value" id="rValue">0.03883</span></label>
+        <input type="range" id="rInput" min="0.01" max="0.08" step="0.0001" value="0.03882719">
+
+        <label>Carrying Capacity (K) <span class="value" id="kValue">354.36 juta</span></label>
+        <input type="range" id="kInput" min="300000000" max="500000000" step="1000000" value="354364716">
+
+        <label>Metode Simulasi</label>
+        <select id="method">
+          <option value="rk4">Runge-Kutta Orde 4</option>
+        </select>
+
+        <button onclick="runSimulation()">JALANKAN SIMULASI ↗</button>
+      </div>
+
+      <div class="panel">
+        <h2>Mathematical Model</h2>
+        <p class="desc">Persamaan diferensial pertumbuhan logistik.</p>
+        <div class="equation">dP/dt = rP (1 − P/K)</div>
+        <div class="info-grid">
+          <div class="info"><small>r</small><strong>Laju pertumbuhan</strong></div>
+          <div class="info"><small>K</small><strong>Daya dukung</strong></div>
+          <div class="info"><small>P₀</small><strong>Populasi awal</strong></div>
+          <div class="info"><small>h</small><strong>1 tahun</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="panel">
+        <h2>Population Growth Simulation</h2>
+        <p class="desc">Perbandingan data aktual World Bank dengan hasil simulasi RK4.</p>
+        <div id="chart" class="chart"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Model Interpretation</h2>
+        <p class="desc">Ringkasan hasil perhitungan dan interpretasi parameter.</p>
+        <div id="interpretation" class="explanation"></div>
+      </div>
+    </main>
+  </section>
+
+  <div class="panel">
+    <h2>About the Dataset</h2>
+    <p class="explanation">
+      Dataset menggunakan indikator Population, total (SP.POP.TOTL)
+      dari World Bank – World Development Indicators. Data mencakup
+      jumlah penduduk Indonesia dari tahun 1960 hingga 2025.
+    </p>
+    <p class="explanation">
+      Sumber:
+      <a href="https://data.worldbank.org/indicator/SP.POP.TOTL?locations=ID"
+         target="_blank" style="color:var(--cyan)">World Bank Population Data ↗</a>
+    </p>
+  </div>
+
+  <div class="footer">NUSA POPULATION INTELLIGENCE · RK4 NUMERICAL SIMULATION · 2026</div>
+</div>
+
+<script>
+let data = [];
+let population = [];
+let years = [];
+
+async function loadData() {
+  try {
+    const response = await fetch("dataset.csv");
+    if (!response.ok) throw new Error("File dataset.csv tidak ditemukan.");
+
+    const csv = await response.text();
+    const lines = csv.trim().split(/\r?\n/);
+    const headers = lines[0].split(",");
+
+    const yearIndex = headers.indexOf("Tahun");
+    const popIndex = headers.indexOf("Jumlah_Penduduk");
+
+    if (yearIndex === -1 || popIndex === -1) {
+      throw new Error("Kolom CSV harus bernama Tahun dan Jumlah_Penduduk.");
+    }
+
+    data = lines.slice(1).map(line => {
+      const cols = line.split(",");
+      return {
+        year: Number(cols[yearIndex]),
+        population: Number(cols[popIndex])
+      };
+    }).filter(d => Number.isFinite(d.year) && Number.isFinite(d.population));
+
+    if (data.length < 2) throw new Error("Data CSV belum cukup.");
+
+    years = data.map(d => d.year);
+    population = data.map(d => d.population);
+
+    document.getElementById("awal").textContent = (population[0] / 1e6).toFixed(2) + " Jt";
+    document.getElementById("akhir").textContent = (population.at(-1) / 1e6).toFixed(2) + " Jt";
+
+    runSimulation();
+  } catch (error) {
+    document.getElementById("chart").innerHTML =
+      `<p style="color:#ff9b9b;padding:20px">${error.message}</p>`;
+  }
+}
+
+function logistic(P, r, K) {
+  return r * P * (1 - P / K);
+}
+
+function rk4Solver(y0, t, r, K) {
+  let result = [y0];
+
+  for (let i = 0; i < t.length - 1; i++) {
+    const h = t[i + 1] - t[i];
+    const y = result[i];
+
+    const k1 = logistic(y, r, K);
+    const k2 = logistic(y + h * k1 / 2, r, K);
+    const k3 = logistic(y + h * k2 / 2, r, K);
+    const k4 = logistic(y + h * k3, r, K);
+
+    const next = y + (h / 6) * (k1 + 2*k2 + 2*k3 + k4);
+    result.push(next);
+  }
+  return result;
+}
+
+function runSimulation() {
+  if (data.length === 0) return;
+
+  const r = Number(document.getElementById("rInput").value);
+  const K = Number(document.getElementById("kInput").value);
+
+  document.getElementById("rValue").textContent = r.toFixed(5);
+  document.getElementById("kValue").textContent = (K / 1e6).toFixed(2) + " juta";
+
+  const simulation = rk4Solver(population[0], years, r, K);
+
+  const squaredErrors = population.map((actual, i) =>
+    Math.pow(actual - simulation[i], 2)
+  );
+
+  const rmse = Math.sqrt(
+    squaredErrors.reduce((sum, value) => sum + value, 0) / squaredErrors.length
+  );
+
+  document.getElementById("rMetric").textContent = (r * 100).toFixed(2) + "%";
+  document.getElementById("rmseMetric").textContent = (rmse / 1e6).toFixed(2) + " Jt";
+
+  const actualTrace = {
+    x: years,
+    y: population,
+    type: "scatter",
+    mode: "markers",
+    name: "Data Aktual",
+    marker: { color: "#5ce1e6", size: 7 }
+  };
+
+  const simulationTrace = {
+    x: years,
+    y: simulation,
+    type: "scatter",
+    mode: "lines",
+    name: "Simulasi RK4",
+    line: { color: "#a78bfa", width: 3 }
+  };
+
+  Plotly.react("chart", [actualTrace, simulationTrace], {
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(0,0,0,0)",
+    font: { color: "#aab8d0", family: "DM Sans" },
+    margin: { l: 65, r: 20, t: 15, b: 55 },
+    xaxis: {
+      title: "Tahun",
+      gridcolor: "rgba(255,255,255,.07)",
+      zeroline: false
+    },
+    yaxis: {
+      title: "Jumlah Penduduk (Jiwa)",
+      gridcolor: "rgba(255,255,255,.07)",
+      zeroline: false,
+      tickformat: ".2s"
+    },
+    legend: { orientation: "h", y: -0.2 },
+    hovermode: "x unified"
+  }, { responsive: true, displayModeBar: false });
+
+  document.getElementById("interpretation").innerHTML = `
+    <p>Model menggunakan metode <b style="color:#5ce1e6">Runge-Kutta Orde 4</b>
+    untuk menyelesaikan persamaan diferensial pertumbuhan logistik.</p>
+    <p>Parameter <b>r = ${r.toFixed(5)}</b> merupakan parameter laju pertumbuhan
+    intrinsik pada model. Sementara itu, <b>K = ${K.toLocaleString("id-ID")}</b>
+    merupakan estimasi daya dukung populasi berdasarkan model.</p>
+    <p>Nilai RMSE sebesar <b>${rmse.toLocaleString("id-ID", {maximumFractionDigits:2})} jiwa</b>
+    menunjukkan ukuran rata-rata kesalahan prediksi model dalam satuan jumlah penduduk.</p>
+    <p>Grafik membandingkan data aktual dengan hasil simulasi. Parameter dapat
+    diubah untuk melihat pengaruhnya terhadap kurva simulasi.</p>
+  `;
+}
+
+document.getElementById("rInput").addEventListener("input", runSimulation);
+document.getElementById("kInput").addEventListener("input", runSimulation);
+
+loadData();
+</script>
+</body>
+</html>
